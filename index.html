@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoopbaanAI — Persoonlijk Loopbaanrapport</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #1B3A6B;
+  --blue: #2E75B6;
+  --light-blue: #D6E4F0;
+  --cream: #FAF8F4;
+  --warm-white: #FFFFFF;
+  --text: #1A1A2E;
+  --muted: #6B7280;
+  --green: #166534;
+  --green-bg: #F0FDF4;
+  --amber: #92400E;
+  --amber-bg: #FFFBEB;
+  --red: #991B1B;
+  --red-bg: #FEF2F2;
+  --border: #E5E7EB;
+  --shadow: 0 4px 24px rgba(27,58,107,0.10);
+  --shadow-lg: 0 12px 48px rgba(27,58,107,0.16);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--navy);
+  padding: 16px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+}
+
+.topbar-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.5px;
+}
+
+.topbar-logo span { color: #7AABCC; }
+
+.topbar-steps {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.step-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  transition: all 0.3s;
+}
+.step-dot.active { background: #7AABCC; width: 24px; border-radius: 4px; }
+.step-dot.done { background: rgba(255,255,255,0.6); }
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: calc(100vh - 60px); }
+.screen.active { display: block; }
+
+/* ── HERO ── */
+.hero {
+  background: var(--navy);
+  padding: 80px 40px 100px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(46,117,182,0.3) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(122,171,204,0.2);
+  color: #7AABCC;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+  border: 1px solid rgba(122,171,204,0.3);
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 900;
+  color: white;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero h1 em { color: #7AABCC; font-style: normal; }
+
+.hero-sub {
+  font-size: 17px;
+  color: rgba(255,255,255,0.65);
+  max-width: 500px;
+  margin: 0 auto 48px;
+  line-height: 1.7;
+  font-weight: 300;
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: white;
+  border: none;
+  padding: 16px 40px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(46,117,182,0.4);
+}
+
+.btn-primary:hover { background: #235d91; transform: translateY(-1px); box-shadow: 0 6px 28px rgba(46,117,182,0.5); }
+
+.hero-features {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 56px;
+  flex-wrap: wrap;
+}
+
+.hero-feature {
+  color: rgba(255,255,255,0.5);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-feature::before { content: '✓'; color: #7AABCC; font-weight: bold; }
+
+/* ── MAIN CONTAINER ── */
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+.section-header {
+  margin-bottom: 32px;
+}
+
+.section-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+}
+
+.section-sub {
+  color: var(--muted);
+  font-size: 15px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+/* ── CARDS ── */
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--navy);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--light-blue);
+}
+
+/* ── FORM ELEMENTS ── */
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+label .hint {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+textarea, input[type="text"], input[type="password"] {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: #FAFAFA;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: vertical;
+}
+
+textarea:focus, input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(46,117,182,0.1);
+  background: white;
+}
+
+textarea { min-height: 100px; }
+
+.form-group { margin-bottom: 20px; }
+
+.upload-zone {
+  border: 2px dashed var(--light-blue);
+  border-radius: 10px;
+  padding: 28px;
+  text-align: center;
+  background: #F8FBFF;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.upload-zone:hover { border-color: var(--blue); background: #F0F6FF; }
+.upload-zone.has-file { border-color: var(--blue); background: #EBF3FB; border-style: solid; }
+
+.upload-zone input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+
+.upload-icon { font-size: 28px; margin-bottom: 8px; }
+.upload-text { font-size: 13px; color: var(--muted); }
+.upload-text strong { color: var(--navy); }
+.upload-name { font-size: 13px; color: var(--blue); font-weight: 600; margin-top: 4px; }
+
+/* ── API KEY ── */
+.api-notice {
+  background: #EBF3FB;
+  border: 1px solid var(--light-blue);
+  border-radius: 8px;
+  padding: 16px 20px;
+  font-size: 13px;
+  color: var(--navy);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.api-notice strong { display: block; margin-bottom: 4px; }
+.api-notice a { color: var(--blue); }
+
+/* ── INTAKE QUESTIONS ── */
+.intake-q {
+  margin-bottom: 28px;
+}
+
+.intake-q-number {
+  display: inline-flex;
+  width: 28px; height: 28px;
+  background: var(--navy);
+  color: white;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.intake-q-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.intake-q-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+/* ── ANALYSE LOADING ── */
+.loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 60px);
+  text-align: center;
+  padding: 40px;
+}
+
+.loading-orb {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: conic-gradient(var(--blue), var(--navy), var(--blue));
+  animation: spin 1.5s linear infinite;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+.loading-orb::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  background: var(--cream);
+  border-radius: 50%;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+
+.loading-steps {
+  list-style: none;
+  text-align: left;
+  margin-top: 24px;
+  max-width: 320px;
+}
+
+.loading-steps li {
+  font-size: 14px;
+  color: var(--muted);
+  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.loading-steps li.done { color: var(--navy); }
+.loading-steps li.done::before { content: '✓'; color: var(--blue); font-weight: bold; }
+.loading-steps li:not(.done)::before { content: '○'; color: #CBD5E0; }
+.loading-steps li.current { color: var(--blue); font-weight: 600; }
+.loading-steps li.current::before { content: '◉'; color: var(--blue); animation: pulse 1s infinite; }
+
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* ── ZELFREFLECTIE ── */
+.reflection-card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+.reflection-card-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.reflection-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 6px;
+}
+
+.reflection-observation {
+  font-size: 15px;
+  color: var(--navy);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.reflection-card-body { padding: 20px 24px; }
+
+.recognition-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.recog-btn {
+  padding: 8px 20px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: white;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--muted);
+}
+
+.recog-btn:hover { border-color: var(--blue); color: var(--blue); }
+.recog-btn.selected-yes { background: #EBF3FB; border-color: var(--blue); color: var(--navy); }
+.recog-btn.selected-deels { background: #FFFBEB; border-color: #D97706; color: #92400E; }
+.recog-btn.selected-nee { background: #FEF2F2; border-color: #DC2626; color: #991B1B; }
+
+.reflection-nuance { display: none; }
+.reflection-nuance.visible { display: block; }
+
+/* ── RAPPORT ── */
+.rapport-header {
+  background: var(--navy);
+  padding: 48px 40px;
+  color: white;
+  border-radius: 16px 16px 0 0;
+  margin-bottom: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.rapport-header::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(46,117,182,0.4) 0%, transparent 70%);
+}
+
+.rapport-header-tag {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #7AABCC;
+  margin-bottom: 12px;
+}
+
+.rapport-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.rapport-header-name {
+  font-size: 20px;
+  color: rgba(255,255,255,0.7);
+  margin-bottom: 20px;
+}
+
+.rapport-meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.rapport-meta-item {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rapport-body {
+  background: white;
+  border-radius: 0 0 16px 16px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.rapport-section {
+  padding: 32px 40px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rapport-section:last-child { border-bottom: none; }
+
+.rapport-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+
+.rapport-section h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+
+.rapport-text {
+  font-size: 15px;
+  line-height: 1.8;
+  color: #374151;
+}
+
+/* Archetype bars */
+.archetype-bars { margin-top: 16px; }
+
+.archetype-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.archetype-label {
+  width: 180px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+  flex-shrink: 0;
+}
+
+.archetype-bar-bg {
+  flex: 1;
+  height: 10px;
+  background: var(--light-blue);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.archetype-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--navy));
+  border-radius: 5px;
+  transition: width 1s ease;
+}
+
+.archetype-score {
+  width: 36px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* Info boxes */
+.info-box {
+  border-left: 4px solid var(--blue);
+  background: var(--light-blue);
+  border-radius: 0 8px 8px 0;
+  padding: 16px 20px;
+  margin: 16px 0;
+}
+
+.info-box-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 4px;
+}
+
+.info-box-text {
+  font-size: 14px;
+  color: var(--navy);
+  line-height: 1.7;
+}
+
+/* Role match table */
+.role-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+.role-table th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--border);
+}
+
+.role-table td {
+  padding: 12px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.role-table tr:last-child td { border-bottom: none; }
+.role-table tr:nth-child(even) td { background: #FAFAFA; }
+
+.role-name { font-weight: 600; color: var(--navy); }
+
+.score-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.score-high { background: #DBEAFE; color: var(--navy); }
+.score-mid { background: #E0E7FF; color: #3730A3; }
+
+/* Must-have table */
+.mhn-table { width: 100%; border-collapse: collapse; margin-top: 16px; border-radius: 8px; overflow: hidden; }
+
+.mhn-row td { padding: 14px 18px; font-size: 14px; vertical-align: top; }
+.mhn-label { font-weight: 700; font-size: 12px; letter-spacing: 0.5px; width: 140px; }
+.mhn-must .mhn-label { background: #166534; color: white; }
+.mhn-must .mhn-content { background: #F0FDF4; color: #166534; }
+.mhn-nice .mhn-label { background: #92400E; color: white; }
+.mhn-nice .mhn-content { background: #FFFBEB; color: #78350F; }
+.mhn-nogo .mhn-label { background: #991B1B; color: white; }
+.mhn-nogo .mhn-content { background: #FEF2F2; color: #7F1D1D; }
+
+.mhn-content ul { list-style: none; padding: 0; }
+.mhn-content ul li { padding: 3px 0; }
+.mhn-content ul li::before { content: "• "; opacity: 0.5; }
+
+/* Reflectievragen */
+.reflectie-list { list-style: none; counter-reset: reflectie; }
+.reflectie-list li {
+  counter-increment: reflectie;
+  padding: 14px 0 14px 48px;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  color: #374151;
+  line-height: 1.6;
+}
+.reflectie-list li:last-child { border-bottom: none; }
+.reflectie-list li::before {
+  content: counter(reflectie);
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 28px; height: 28px;
+  background: var(--navy);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Actie items */
+.actie-list { list-style: none; }
+.actie-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: flex-start;
+}
+.actie-item:last-child { border-bottom: none; }
+.actie-number {
+  width: 32px; height: 32px;
+  background: var(--blue);
+  color: white;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.actie-text { font-size: 14px; color: #374151; line-height: 1.6; }
+.actie-text strong { color: var(--navy); display: block; margin-bottom: 2px; }
+
+/* Positionering */
+.positioning-box {
+  background: var(--navy);
+  color: white;
+  border-radius: 10px;
+  padding: 24px 28px;
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.8;
+  font-style: italic;
+}
+
+/* ── NAVIGATION BUTTONS ── */
+.nav-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 32px;
+}
+
+.btn-secondary {
+  background: white;
+  color: var(--navy);
+  border: 1.5px solid var(--border);
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+
+.btn-download {
+  background: white;
+  color: var(--navy);
+  border: 1.5px solid var(--navy);
+  padding: 12px 28px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-download:hover { background: var(--navy); color: white; }
+
+/* ── RAPPORT STREAMING ── */
+.streaming-text { white-space: pre-wrap; }
+.cursor { display: inline-block; width: 2px; height: 1em; background: var(--blue); animation: blink 0.8s infinite; vertical-align: text-bottom; margin-left: 2px; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ── ERROR ── */
+.error-box {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: 8px;
+  padding: 16px 20px;
+  color: #991B1B;
+  font-size: 14px;
+  margin: 16px 0;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .topbar { padding: 14px 20px; }
+  .hero { padding: 48px 20px 64px; }
+  .container { padding: 32px 16px 60px; }
+  .rapport-section { padding: 24px 20px; }
+  .rapport-header { padding: 32px 20px; }
+  .archetype-label { width: 120px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">Loopbaan<span>AI</span></div>
+  <div class="topbar-steps" id="topbar-steps">
+    <div class="step-dot active" data-step="0"></div>
+    <div class="step-dot" data-step="1"></div>
+    <div class="step-dot" data-step="2"></div>
+    <div class="step-dot" data-step="3"></div>
+    <div class="step-dot" data-step="4"></div>
+    <div class="step-dot" data-step="5"></div>
+  </div>
+</div>
+
+<!-- SCREEN 0: WELKOM -->
+<div class="screen active" id="screen-0">
+  <div class="hero">
+    <div class="hero-tag">AI-ondersteunde loopbaananalyse</div>
+    <h1>Ontdek je <em>rode draad</em> en zet de volgende stap</h1>
+    <p class="hero-sub">LoopbaanAI analyseert je loopbaan, herkent patronen en bereidt een coachgesprek voor. In minuten, niet in weken.</p>
+    <button class="btn-primary" onclick="goTo(1)">Begin de analyse →</button>
+    <div class="hero-features">
+      <div class="hero-feature">Archetypenanalyse</div>
+      <div class="hero-feature">Systemische observaties</div>
+      <div class="hero-feature">Persoonlijk rapport</div>
+      <div class="hero-feature">Actieplan</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 1: INPUT -->
+<div class="screen" id="screen-1">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Stap 1 van 4</div>
+      <div class="section-title">Jouw documenten</div>
+      <div class="section-sub">Upload je CV en beantwoord een paar vragen. De AI doet de rest.</div>
+    </div>
+
+
+
+    <div class="card">
+      <div class="card-title">Documenten</div>
+
+      <div class="form-group">
+        <label>CV <span class="hint">(PDF of Word, of plak tekst)</span></label>
+        <div class="upload-zone" id="cv-upload-zone" onclick="document.getElementById('cv-file').click()">
+          <input type="file" id="cv-file" accept=".pdf,.doc,.docx,.txt" style="display:none" onchange="handleFileUpload('cv', this)">
+          <div class="upload-icon">📄</div>
+          <div class="upload-text"><strong>Klik om een bestand te kiezen</strong><br>PDF, Word (.docx) of tekst</div>
+          <div class="upload-name" id="cv-file-name"></div>
+        </div>
+        <div style="text-align:center;font-size:12px;color:var(--muted);margin:8px 0;">— of plak tekst —</div>
+        <textarea id="cv-text" rows="4" placeholder="Plak hier de tekst van je CV (als alternatief voor upload)..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Motivatiebrief <span class="hint">(optioneel — PDF, Word of tekst)</span></label>
+        <div class="upload-zone" id="motivatie-upload-zone" onclick="document.getElementById('motivatie-file').click()">
+          <input type="file" id="motivatie-file" accept=".pdf,.doc,.docx,.txt" style="display:none" onchange="handleFileUpload('motivatie', this)">
+          <div class="upload-icon">✉️</div>
+          <div class="upload-text"><strong>Klik om een bestand te kiezen</strong><br>PDF, Word (.docx) of tekst</div>
+          <div class="upload-name" id="motivatie-file-name"></div>
+        </div>
+        <div style="text-align:center;font-size:12px;color:var(--muted);margin:8px 0;">— of plak tekst —</div>
+        <textarea id="motivatie-text" rows="3" placeholder="Plak hier de tekst van je motivatiebrief..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>LinkedIn 'Over mij' & aanbevelingen <span class="hint">(optioneel)</span></label>
+        <textarea id="linkedin-text" rows="4" placeholder="Plak hier je LinkedIn-profieltekst of aanbevelingen..."></textarea>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-primary" onclick="goTo(2)">Naar intakevragen →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: INTAKE -->
+<div class="screen" id="screen-2">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Stap 2 van 4</div>
+      <div class="section-title">Jouw verhaal</div>
+      <div class="section-sub">Drie vragen. Geen goed of fout antwoord. Schrijf zoals je praat.</div>
+    </div>
+
+    <div class="card">
+      <div class="intake-q">
+        <div class="intake-q-number">1</div>
+        <div class="intake-q-text">Als je terugkijkt op je loopbaan: welke momenten of rollen gaven je de meeste energie?</div>
+        <div class="intake-q-hint">Niet wat indrukwekkend klinkt, maar wat je echt deed opleven.</div>
+        <textarea id="intake-1" rows="4" placeholder="Schrijf hier je antwoord..."></textarea>
+      </div>
+
+      <div class="intake-q">
+        <div class="intake-q-number">2</div>
+        <div class="intake-q-text">Wat is de belangrijkste reden dat je nu een volgende stap overweegt? En wat moet er beslist anders zijn?</div>
+        <div class="intake-q-hint">Denk aan wat je mist, wat je vermoeit, of wat je wil toevoegen.</div>
+        <textarea id="intake-2" rows="4" placeholder="Schrijf hier je antwoord..."></textarea>
+      </div>
+
+      <div class="intake-q">
+        <div class="intake-q-number">3</div>
+        <div class="intake-q-text">Als jij zelf de rode draad van je loopbaan zou omschrijven — in twee zinnen — hoe klinkt dat?</div>
+        <div class="intake-q-hint">Probeer het concreet te maken. Geen functies, maar patronen.</div>
+        <textarea id="intake-3" rows="4" placeholder="Schrijf hier je antwoord..."></textarea>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn-secondary" onclick="goTo(1)">← Terug</button>
+      <button class="btn-primary" onclick="startAnalyse()">Start analyse →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: LOADING -->
+<div class="screen" id="screen-3">
+  <div class="loading-screen">
+    <div class="loading-orb"></div>
+    <div class="loading-title">Analyse is bezig...</div>
+    <p style="color: var(--muted); font-size: 14px; margin-top: 8px;">Dit duurt ongeveer 30–60 seconden.</p>
+    <ul class="loading-steps" id="loading-steps">
+      <li id="ls-1">Documenten verwerken</li>
+      <li id="ls-2">Loopbaanpatronen herkennen</li>
+      <li id="ls-3">Archetypen analyseren</li>
+      <li id="ls-4">Systemische observaties formuleren</li>
+      <li id="ls-5">Rapport samenstellen</li>
+    </ul>
+    <div id="loading-error" class="error-box" style="display:none; max-width: 480px; margin-top: 24px;"></div>
+  </div>
+</div>
+
+<!-- SCREEN 4: ZELFREFLECTIE -->
+<div class="screen" id="screen-4">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Stap 3 van 4 — Zelfreflectie</div>
+      <div class="section-title">Herken je dit?</div>
+      <div class="section-sub">De AI heeft een eerste beeld gevormd. Jij bepaalt of dat klopt. Je reactie wordt meegenomen in het rapport.</div>
+    </div>
+
+    <div id="reflection-cards"></div>
+
+    <div class="nav-buttons">
+      <button class="btn-primary" onclick="buildAndShowReport()">Genereer mijn rapport →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 5: RAPPORT -->
+<div class="screen" id="screen-5">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag">Stap 4 van 4</div>
+      <div class="section-title">Jouw rapport is klaar</div>
+    </div>
+
+    <div id="rapport-output"></div>
+
+    <div class="nav-buttons">
+      <button class="btn-secondary" onclick="goTo(0)">← Nieuwe analyse</button>
+      <button class="btn-download" onclick="printRapport()">⬇ Rapport opslaan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── API KEY MANAGEMENT ──
+function saveApiKey() {
+  const key = document.getElementById('api-key').value.trim();
+  if (!key.startsWith('sk-ant-')) {
+    document.getElementById('api-key-status').textContent = '⚠ Sleutel lijkt niet correct. Controleer of hij begint met sk-ant-';
+    document.getElementById('api-key-status').style.color = '#991B1B';
+    return;
+  }
+  localStorage.setItem('loopbaanai_key', key);
+  document.getElementById('api-key-status').textContent = '✓ Sleutel opgeslagen in je browser';
+  document.getElementById('api-key-status').style.color = '#166534';
+}
+
+function loadSavedKey() {
+  const saved = localStorage.getItem('loopbaanai_key');
+  if (saved) {
+    document.getElementById('api-key').value = saved;
+    document.getElementById('api-key-status').textContent = '✓ Opgeslagen sleutel geladen';
+    document.getElementById('api-key-status').style.color = '#166534';
+  }
+}
+
+window.addEventListener('load', loadSavedKey);
+let fileData = {
+  cv: null,      // { base64, mediaType, name } for PDF, or null
+  motivatie: null
+};
+
+function handleFileUpload(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const zone = document.getElementById(type + '-upload-zone');
+  const nameEl = document.getElementById(type + '-file-name');
+  nameEl.textContent = '✓ ' + file.name;
+  zone.classList.add('has-file');
+
+  const isPDF = file.type === 'application/pdf' || file.name.endsWith('.pdf');
+  const isWord = file.name.endsWith('.docx') || file.name.endsWith('.doc');
+  const isTxt = file.type === 'text/plain' || file.name.endsWith('.txt');
+
+  if (isPDF) {
+    // Read as base64 for direct API use
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const base64 = e.target.result.split(',')[1];
+      fileData[type] = { base64, mediaType: 'application/pdf', name: file.name, isPDF: true };
+      // Clear text area since file is uploaded
+      document.getElementById(type + '-text').value = '';
+      document.getElementById(type + '-text').placeholder = '✓ Bestand geladen: ' + file.name;
+    };
+    reader.readAsDataURL(file);
+  } else if (isWord || isTxt) {
+    // Read as text
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      let text = e.target.result;
+      // For docx, extract readable text (basic extraction)
+      if (isWord) {
+        text = extractTextFromBinary(text, file.name);
+      }
+      document.getElementById(type + '-text').value = text;
+      fileData[type] = null; // Use text field
+    };
+    if (isWord) {
+      reader.readAsBinaryString(file);
+    } else {
+      reader.readAsText(file);
+    }
+  } else {
+    alert('Niet-ondersteund bestandstype. Gebruik PDF, Word (.docx) of .txt');
+  }
+}
+
+function extractTextFromBinary(binary, filename) {
+  // Basic text extraction from docx (extracts readable strings)
+  // For a proper implementation, a backend would handle this
+  try {
+    const decoded = decodeURIComponent(escape(binary));
+    // Extract text between XML tags (very basic)
+    const matches = decoded.match(/<w:t[^>]*>([^<]+)<\/w:t>/g) || [];
+    const text = matches.map(m => m.replace(/<[^>]+>/g, '')).join(' ');
+    if (text.length > 100) return text;
+  } catch(e) {}
+  // Fallback: return message asking to paste text
+  return '';
+}
+
+// ── STATE ──
+let state = {
+  apiKey: '',
+  cvText: '',
+  motivatieText: '',
+  linkedinText: '',
+  intake1: '', intake2: '', intake3: '',
+  analysisResult: null,
+  reflections: {}
+};
+
+// ── NAVIGATION ──
+function goTo(n) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + n).classList.add('active');
+  document.querySelectorAll('.step-dot').forEach((dot, i) => {
+    dot.classList.remove('active', 'done');
+    if (i < n) dot.classList.add('done');
+    if (i === n) dot.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+}
+
+// ── LOADING STEPS ANIMATION ──
+function animateLoadingStep(stepId, state) {
+  const el = document.getElementById(stepId);
+  if (!el) return;
+  el.classList.remove('done', 'current');
+  el.classList.add(state);
+}
+
+async function runLoadingAnimation() {
+  const steps = ['ls-1','ls-2','ls-3','ls-4','ls-5'];
+  for (let i = 0; i < steps.length; i++) {
+    if (i > 0) animateLoadingStep(steps[i-1], 'done');
+    animateLoadingStep(steps[i], 'current');
+    await new Promise(r => setTimeout(r, 800));
+  }
+}
+
+// ── START ANALYSE ──
+async function startAnalyse() {
+  state.cvText = document.getElementById('cv-text').value.trim();
+  state.motivatieText = document.getElementById('motivatie-text').value.trim();
+  state.linkedinText = document.getElementById('linkedin-text').value.trim();
+  state.intake1 = document.getElementById('intake-1').value.trim();
+  state.intake2 = document.getElementById('intake-2').value.trim();
+  state.intake3 = document.getElementById('intake-3').value.trim();
+
+  if (!state.cvText && !fileData.cv) { alert('Upload eerst je CV of plak de tekst in het tekstveld.'); return; }
+
+  goTo(3);
+  runLoadingAnimation();
+
+  const prompt = buildAnalysisPrompt();
+
+  try {
+    const contentBlocks = [];
+
+    if (fileData.cv?.isPDF) {
+      contentBlocks.push({
+        type: 'document',
+        source: { type: 'base64', media_type: 'application/pdf', data: fileData.cv.base64 },
+        title: 'CV'
+      });
+    }
+
+    if (fileData.motivatie?.isPDF) {
+      contentBlocks.push({
+        type: 'document',
+        source: { type: 'base64', media_type: 'application/pdf', data: fileData.motivatie.base64 },
+        title: 'Motivatiebrief'
+      });
+    }
+
+    contentBlocks.push({ type: 'text', text: prompt });
+
+    const response = await fetch('/api/analyse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2500,
+        messages: [{ role: 'user', content: contentBlocks }]
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.error?.message || 'API-fout: ' + response.status);
+    }
+
+    const data = await response.json();
+    const text = data.content.map(b => b.text || '').join('');
+
+    let parsed;
+    try {
+      const clean = text.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+      parsed = JSON.parse(clean);
+    } catch(e) {
+      throw new Error('Kon de analyse niet verwerken. Probeer opnieuw.');
+    }
+
+    state.analysisResult = parsed;
+    buildReflectionScreen(parsed);
+    goTo(4);
+
+  } catch(err) {
+    document.getElementById('loading-error').style.display = 'block';
+    document.getElementById('loading-error').textContent = '❌ ' + err.message;
+  }
+}
+
+// ── BUILD ANALYSIS PROMPT ──
+function buildAnalysisPrompt() {
+  const cvSection = fileData.cv?.isPDF
+    ? '(CV is meegestuurd als PDF-bestand hierboven)'
+    : `CV:\n${state.cvText}`;
+
+  const motivatieSection = fileData.motivatie?.isPDF
+    ? '(Motivatiebrief is meegestuurd als PDF-bestand hierboven)'
+    : state.motivatieText ? `MOTIVATIEBRIEF:\n${state.motivatieText}` : '';
+
+  return `Je bent LoopbaanAI, een AI-loopbaananalyst. Analyseer de onderstaande documenten en geef een gestructureerde JSON-analyse terug.
+
+DOCUMENTEN:
+
+${cvSection}
+
+${motivatieSection}
+${state.linkedinText ? 'LINKEDIN:\n' + state.linkedinText : ''}
+
+INTAKE-ANTWOORDEN:
+1. Energiebronnen: ${state.intake1 || '(niet ingevuld)'}
+2. Reden voor verandering: ${state.intake2 || '(niet ingevuld)'}
+3. Rode draad in eigen woorden: ${state.intake3 || '(niet ingevuld)'}
+
+Geef ALLEEN een JSON-object terug (geen andere tekst, geen markdown backticks), met deze exacte structuur:
+
+{
+  "naam": "naam van de kandidaat uit het CV",
+  "kernprofiel": "2-3 zinnen kernprofiel",
+  "rode_draad": "de rode draad in 2-3 zinnen, gebruik de eigen woorden van de kandidaat waar mogelijk",
+  "narratief": "narratief in de vorm: rol + context + bijdrage + impact, 3-4 zinnen",
+  "archetypen": [
+    {"naam": "Verbinder", "score": 9, "toelichting": "korte toelichting"},
+    {"naam": "Veranderaar", "score": 8, "toelichting": "korte toelichting"},
+    {"naam": "Mentor / Ontwikkelaar", "score": 7, "toelichting": "korte toelichting"},
+    {"naam": "Bouwer", "score": 6, "toelichting": "korte toelichting"},
+    {"naam": "Stabilisator", "score": 5, "toelichting": "korte toelichting"},
+    {"naam": "Betrouwbare Professional", "score": 5, "toelichting": "korte toelichting"},
+    {"naam": "Specialist", "score": 3, "toelichting": "korte toelichting"}
+  ],
+  "dominant_archetype": "naam van dominant archetype",
+  "dominant_toelichting": "2-3 zinnen toelichting op het dominante archetype",
+  "systemische_observaties": [
+    {"titel": "Plek in het systeem", "tekst": "observatie"},
+    {"titel": "Informele vs formele rol", "tekst": "observatie"},
+    {"titel": "Randvoorwaarden", "tekst": "observatie"}
+  ],
+  "reflectie_hypotheses": [
+    {"observatie": "korte stelling over de kandidaat, max 1 zin"},
+    {"observatie": "korte stelling over de kandidaat, max 1 zin"},
+    {"observatie": "korte stelling over de kandidaat, max 1 zin"}
+  ],
+  "sterke_kanten": ["kracht 1", "kracht 2", "kracht 3", "kracht 4"],
+  "valkuilen": ["valkuil 1", "valkuil 2", "valkuil 3"],
+  "context_scores": [
+    {"naam": "Veranderen", "score": 9},
+    {"naam": "Verbinden", "score": 9},
+    {"naam": "Bouwen", "score": 7},
+    {"naam": "Stabiliseren", "score": 4}
+  ],
+  "sectoren": {
+    "primair": ["sector 1 met toelichting", "sector 2 met toelichting"],
+    "secundair": ["sector 3 met toelichting", "sector 4 met toelichting"]
+  },
+  "rol_matches": [
+    {"rol": "rolnaam", "score": 9, "toelichting": "korte toelichting"},
+    {"rol": "rolnaam", "score": 8, "toelichting": "korte toelichting"},
+    {"rol": "rolnaam", "score": 8, "toelichting": "korte toelichting"},
+    {"rol": "rolnaam", "score": 7, "toelichting": "korte toelichting"},
+    {"rol": "rolnaam", "score": 7, "toelichting": "korte toelichting"}
+  ],
+  "must_have": ["item 1", "item 2", "item 3", "item 4", "item 5"],
+  "nice_to_have": ["item 1", "item 2", "item 3", "item 4"],
+  "no_go": ["item 1", "item 2", "item 3"],
+  "positionering_zakelijk": "profieltekst van 3-4 zinnen voor netwerk of sollicitatie",
+  "linkedin_voorstel": "volledige LinkedIn Over-mij tekst, 5-8 zinnen, persoonlijk en concreet",
+  "reflectievragen": [
+    "vraag 1",
+    "vraag 2",
+    "vraag 3",
+    "vraag 4",
+    "vraag 5"
+  ],
+  "actievoorstellen": [
+    {"titel": "actie titel", "tekst": "uitleg van de actie"},
+    {"titel": "actie titel", "tekst": "uitleg van de actie"},
+    {"titel": "actie titel", "tekst": "uitleg van de actie"},
+    {"titel": "actie titel", "tekst": "uitleg van de actie"},
+    {"titel": "actie titel", "tekst": "uitleg van de actie"}
+  ],
+  "disclaimer": "Dit rapport is opgesteld via de LoopbaanAI-methode. Alle analyses zijn hypotheses als startpunt voor verdieping in een coachgesprek."
+}
+
+Schrijfstijl: helder, coachend, concreet. Geen AI-jargon. Gebruik 'je' en 'jouw'. Formuleer inzichten als hypotheses, niet als absolute waarheden. Schrijf in het Nederlands.`;
+}
+
+// ── BUILD REFLECTION SCREEN ──
+function buildReflectionScreen(data) {
+  const container = document.getElementById('reflection-cards');
+  container.innerHTML = '';
+
+  (data.reflectie_hypotheses || []).forEach((h, i) => {
+    const card = document.createElement('div');
+    card.className = 'reflection-card';
+    card.innerHTML = `
+      <div class="reflection-card-header">
+        <div class="reflection-badge">Observatie ${i+1}</div>
+        <div class="reflection-observation">${h.observatie}</div>
+      </div>
+      <div class="reflection-card-body">
+        <div class="recognition-buttons">
+          <button class="recog-btn" onclick="selectRecog(${i}, 'ja', this)">✓ Ja, klopt</button>
+          <button class="recog-btn" onclick="selectRecog(${i}, 'deels', this)">◑ Deels</button>
+          <button class="recog-btn" onclick="selectRecog(${i}, 'nee', this)">✗ Niet echt</button>
+        </div>
+        <div class="reflection-nuance" id="nuance-${i}">
+          <label>Wil je iets toevoegen? <span class="hint">(optioneel)</span></label>
+          <textarea rows="2" placeholder="Jouw nuance of correctie..." onchange="state.reflections[${i}].nuance = this.value"></textarea>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectRecog(index, value, btn) {
+  const parent = btn.closest('.reflection-card-body');
+  parent.querySelectorAll('.recog-btn').forEach(b => b.classList.remove('selected-ja','selected-deels','selected-nee'));
+  btn.classList.add('selected-' + value);
+  state.reflections[index] = { value, nuance: '' };
+  document.getElementById('nuance-' + index).classList.add('visible');
+}
+
+// ── BUILD REPORT ──
+function buildAndShowReport() {
+  const data = state.analysisResult;
+  if (!data) return;
+
+  const container = document.getElementById('rapport-output');
+  const datum = new Date().toLocaleDateString('nl-NL', { year: 'numeric', month: 'long' });
+
+  let html = `
+    <div class="rapport-header">
+      <div class="rapport-header-tag">LoopbaanAI — Persoonlijk Loopbaanrapport</div>
+      <h2>Loopbaanrapport</h2>
+      <div class="rapport-header-name">${data.naam || 'Kandidaat'}</div>
+      <div class="rapport-meta">
+        <span class="rapport-meta-item">📅 ${datum}</span>
+        <span class="rapport-meta-item">🔒 Vertrouwelijk</span>
+        <span class="rapport-meta-item">🤝 Ter voorbereiding op coachgesprek</span>
+      </div>
+    </div>
+    <div class="rapport-body">
+  `;
+
+  // 1. Executive samenvatting
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">01</div>
+      <h3>Executive Samenvatting</h3>
+      <p class="rapport-text">${data.kernprofiel}</p>
+      <div class="info-box" style="margin-top:16px;">
+        <div class="info-box-label">Kernprofiel</div>
+        <div class="info-box-text">${data.rode_draad}</div>
+      </div>
+    </div>
+  `;
+
+  // 2. Rode draad
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">02</div>
+      <h3>Rode Draad in de Loopbaan</h3>
+      <p class="rapport-text">${data.narratief}</p>
+    </div>
+  `;
+
+  // 3. Archetypes
+  const topArch = [...(data.archetypen || [])].sort((a,b) => b.score - a.score);
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">03</div>
+      <h3>Archetype-Analyse</h3>
+      <p class="rapport-text" style="margin-bottom:16px;"><strong>Dominant: ${data.dominant_archetype}</strong> — ${data.dominant_toelichting}</p>
+      <div class="archetype-bars">
+        ${topArch.map(a => `
+          <div class="archetype-bar-row">
+            <div class="archetype-label">${a.naam}</div>
+            <div class="archetype-bar-bg">
+              <div class="archetype-bar-fill" style="width:${a.score*10}%"></div>
+            </div>
+            <div class="archetype-score">${a.score}/10</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // 4. Systemische observaties
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">04</div>
+      <h3>Systemische Observaties</h3>
+      ${(data.systemische_observaties || []).map(o => `
+        <div class="info-box" style="margin-bottom:12px;">
+          <div class="info-box-label">${o.titel}</div>
+          <div class="info-box-text">${o.tekst}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  // 5. Sterke kanten & valkuilen
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">05</div>
+      <h3>Sterke Kanten & Valkuilen</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:8px;">
+        <div>
+          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#166534;margin-bottom:10px;">Sterke kanten</div>
+          <ul style="list-style:none;padding:0;">
+            ${(data.sterke_kanten||[]).map(k => `<li style="padding:6px 0;border-bottom:1px solid #F0FDF4;font-size:14px;color:#374151;"><span style="color:#166534;margin-right:8px;">✓</span>${k}</li>`).join('')}
+          </ul>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#991B1B;margin-bottom:10px;">Valkuilen</div>
+          <ul style="list-style:none;padding:0;">
+            ${(data.valkuilen||[]).map(v => `<li style="padding:6px 0;border-bottom:1px solid #FEF2F2;font-size:14px;color:#374151;"><span style="color:#991B1B;margin-right:8px;">△</span>${v}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 6. Organisatiecontext
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">06</div>
+      <h3>Passende Organisatiecontext</h3>
+      <div class="archetype-bars" style="margin-top:12px;">
+        ${(data.context_scores||[]).sort((a,b)=>b.score-a.score).map(c => `
+          <div class="archetype-bar-row">
+            <div class="archetype-label">${c.naam}</div>
+            <div class="archetype-bar-bg">
+              <div class="archetype-bar-fill" style="width:${c.score*10}%;background:linear-gradient(90deg,#166534,#166534cc)"></div>
+            </div>
+            <div class="archetype-score">${c.score}/10</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // 7. Sectoren
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">07</div>
+      <h3>Sectorverkenning</h3>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--blue);margin-bottom:8px;">Primaire sectoren</div>
+        <ul style="list-style:none;padding:0;">${(data.sectoren?.primair||[]).map(s=>`<li style="padding:5px 0;font-size:14px;color:#374151;border-bottom:1px solid var(--border);">◆ ${s}</li>`).join('')}</ul>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Secundaire sectoren</div>
+        <ul style="list-style:none;padding:0;">${(data.sectoren?.secundair||[]).map(s=>`<li style="padding:5px 0;font-size:14px;color:#374151;border-bottom:1px solid var(--border);">◇ ${s}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+
+  // 8. Rol-match
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">08</div>
+      <h3>Mogelijke Functierichtingen</h3>
+      <table class="role-table">
+        <thead><tr><th>Rol</th><th>Score</th><th>Toelichting</th></tr></thead>
+        <tbody>
+          ${(data.rol_matches||[]).sort((a,b)=>b.score-a.score).map(r=>`
+            <tr>
+              <td class="role-name">${r.rol}</td>
+              <td><span class="score-pill ${r.score>=8?'score-high':'score-mid'}">${r.score}/10</span></td>
+              <td style="font-size:13px;color:var(--muted)">${r.toelichting}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // 9. Ideaal rolprofiel
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">09</div>
+      <h3>Ideaal Rolprofiel</h3>
+      <table class="mhn-table">
+        <tr class="mhn-row mhn-must">
+          <td class="mhn-label">✓ Must-Have</td>
+          <td class="mhn-content"><ul>${(data.must_have||[]).map(i=>`<li>${i}</li>`).join('')}</ul></td>
+        </tr>
+        <tr class="mhn-row mhn-nice">
+          <td class="mhn-label">◎ Nice-to-Have</td>
+          <td class="mhn-content"><ul>${(data.nice_to_have||[]).map(i=>`<li>${i}</li>`).join('')}</ul></td>
+        </tr>
+        <tr class="mhn-row mhn-nogo">
+          <td class="mhn-label">✗ No-Go</td>
+          <td class="mhn-content"><ul>${(data.no_go||[]).map(i=>`<li>${i}</li>`).join('')}</ul></td>
+        </tr>
+      </table>
+    </div>
+  `;
+
+  // 10. Positionering
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">10</div>
+      <h3>Positioneringsvoorstel</h3>
+      <div style="margin-bottom:16px;">
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--blue);margin-bottom:8px;">Voor netwerkgesprekken</div>
+        <div class="positioning-box">${data.positionering_zakelijk}</div>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--blue);margin-bottom:8px;">LinkedIn 'Over mij' — voorstel</div>
+        <div style="background:#F8FBFF;border:1px solid var(--light-blue);border-radius:8px;padding:20px;font-size:14px;line-height:1.8;color:#374151;">${data.linkedin_voorstel?.replace(/\n/g,'<br>')}</div>
+      </div>
+    </div>
+  `;
+
+  // 11. Reflectievragen
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">11</div>
+      <h3>Reflectievragen voor het Coachgesprek</h3>
+      <ol class="reflectie-list">
+        ${(data.reflectievragen||[]).map(v=>`<li>${v}</li>`).join('')}
+      </ol>
+    </div>
+  `;
+
+  // 12. Actievoorstellen
+  html += `
+    <div class="rapport-section">
+      <div class="rapport-section-title">12</div>
+      <h3>Eerste Actievoorstellen</h3>
+      <div class="actie-list">
+        ${(data.actievoorstellen||[]).map((a,i)=>`
+          <div class="actie-item">
+            <div class="actie-number">${i+1}</div>
+            <div class="actie-text"><strong>${a.titel}</strong>${a.tekst}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // Disclaimer
+  html += `
+    <div class="rapport-section" style="background:#FAFAFA;">
+      <p style="font-size:12px;color:var(--muted);line-height:1.6;font-style:italic;">${data.disclaimer}</p>
+    </div>
+  `;
+
+  html += `</div>`;
+  container.innerHTML = html;
+  goTo(5);
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.archetype-bar-fill').forEach(b => {
+      const w = b.style.width;
+      b.style.width = '0';
+      setTimeout(() => { b.style.width = w; }, 100);
+    });
+  }, 100);
+}
+
+function printRapport() {
+  window.print();
+}
+</script>
+
+<style media="print">
+  .topbar, .nav-buttons, #screen-0, #screen-1, #screen-2, #screen-3, #screen-4 { display: none !important; }
+  #screen-5 { display: block !important; }
+  .container { padding: 0; max-width: 100%; }
+  body { background: white; }
+</style>
+
+</body>
+</html>
