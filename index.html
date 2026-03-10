@@ -1132,7 +1132,7 @@ async function startAnalyse() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
-        max_tokens: 2500,
+        max_tokens: 4000,
         messages: [{ role: 'user', content: contentBlocks }]
       })
     });
@@ -1173,7 +1173,14 @@ function buildAnalysisPrompt() {
     ? '(Motivatiebrief is meegestuurd als PDF-bestand hierboven)'
     : state.motivatieText ? `MOTIVATIEBRIEF:\n${state.motivatieText}` : '';
 
-  return `Je bent LoopbaanAI, een AI-loopbaananalyst. Analyseer de onderstaande documenten en geef een gestructureerde JSON-analyse terug.
+  return `Je bent LoopbaanAI, een ervaren loopbaancoach die een persoonlijk rapport schrijft als voorbereiding op een coachgesprek. Analyseer de onderstaande documenten zorgvuldig.
+
+ANALYSEREGELS — lees deze goed voor je begint:
+- Gebruik actief de eigen woorden van de kandidaat, met name uit de intake-antwoorden.
+- Noem alleen sectoren, organisaties of functies die aantoonbaar in de documenten staan. Vul niets aan vanuit aannames.
+- Als een motivatiebrief voor een specifieke vacature is meegestuurd, gebruik die alleen als context. Het profiel moet de hele loopbaan weerspiegelen, niet die ene sollicitatie.
+- Formuleer inzichten als hypotheses, niet als feiten. Gebruik taal als "het lijkt erop dat", "een patroon dat opvalt is" of "mogelijk".
+- Schrijf de LinkedIn-tekst in de eerste persoon, persoonlijk en authentiek. Gebruik concrete voorbeelden. Geen generieke managementtaal of opsommingen.
 
 DOCUMENTEN:
 
@@ -1182,81 +1189,90 @@ ${cvSection}
 ${motivatieSection}
 ${state.linkedinText ? 'LINKEDIN:\n' + state.linkedinText : ''}
 
-INTAKE-ANTWOORDEN:
-1. Energiebronnen: ${state.intake1 || '(niet ingevuld)'}
-2. Reden voor verandering: ${state.intake2 || '(niet ingevuld)'}
-3. Rode draad in eigen woorden: ${state.intake3 || '(niet ingevuld)'}
+INTAKE-ANTWOORDEN (eigen woorden van de kandidaat — verwerk deze actief in het rapport):
+1. Waar haal je energie uit: ${state.intake1 || '(niet ingevuld)'}
+2. Waarom wil je veranderen: ${state.intake2 || '(niet ingevuld)'}
+3. Jouw rode draad in eigen woorden: ${state.intake3 || '(niet ingevuld)'}
 
-Geef ALLEEN een JSON-object terug (geen andere tekst, geen markdown backticks), met deze exacte structuur:
+Geef ALLEEN een JSON-object terug (geen andere tekst, geen markdown backticks):
 
 {
   "naam": "naam van de kandidaat uit het CV",
-  "kernprofiel": "2-3 zinnen kernprofiel",
-  "rode_draad": "de rode draad in 2-3 zinnen, gebruik de eigen woorden van de kandidaat waar mogelijk",
-  "narratief": "narratief in de vorm: rol + context + bijdrage + impact, 3-4 zinnen",
+  "kernprofiel": "2-3 zinnen kernprofiel gebaseerd op de hele loopbaan",
+  "rode_draad": "2-3 zinnen. Gebruik zoveel mogelijk de eigen woorden van de kandidaat uit de intake.",
+  "narratief": "3-4 zinnen: rol + context + bijdrage + impact. Concreet en specifiek, geen algemeenheden.",
   "archetypen": [
-    {"naam": "Verbinder", "score": 9, "toelichting": "korte toelichting"},
-    {"naam": "Veranderaar", "score": 8, "toelichting": "korte toelichting"},
-    {"naam": "Mentor / Ontwikkelaar", "score": 7, "toelichting": "korte toelichting"},
-    {"naam": "Bouwer", "score": 6, "toelichting": "korte toelichting"},
-    {"naam": "Stabilisator", "score": 5, "toelichting": "korte toelichting"},
-    {"naam": "Betrouwbare Professional", "score": 5, "toelichting": "korte toelichting"},
-    {"naam": "Specialist", "score": 3, "toelichting": "korte toelichting"}
+    {"naam": "Verbinder", "score": 0, "toelichting": "toelichting met concrete voorbeelden uit de loopbaan"},
+    {"naam": "Veranderaar", "score": 0, "toelichting": "toelichting met concrete voorbeelden uit de loopbaan"},
+    {"naam": "Mentor / Ontwikkelaar", "score": 0, "toelichting": "toelichting met concrete voorbeelden uit de loopbaan"},
+    {"naam": "Bouwer", "score": 0, "toelichting": "toelichting met concrete voorbeelden uit de loopbaan"},
+    {"naam": "Stabilisator", "score": 0, "toelichting": "toelichting met concrete voorbeelden uit de loopbaan"},
+    {"naam": "Betrouwbare Professional", "score": 0, "toelichting": "toelichting met concrete voorbeelden uit de loopbaan"},
+    {"naam": "Specialist", "score": 0, "toelichting": "toelichting met concrete voorbeelden uit de loopbaan"}
   ],
   "dominant_archetype": "naam van dominant archetype",
-  "dominant_toelichting": "2-3 zinnen toelichting op het dominante archetype",
+  "dominant_toelichting": "2-3 zinnen met concrete voorbeelden. Sluit af met een hypothese of uitnodigende vraag.",
   "systemische_observaties": [
-    {"titel": "Plek in het systeem", "tekst": "observatie"},
-    {"titel": "Informele vs formele rol", "tekst": "observatie"},
-    {"titel": "Randvoorwaarden", "tekst": "observatie"}
+    {"titel": "Plek in het systeem", "tekst": "patroon in de loopbaan met concrete voorbeelden"},
+    {"titel": "Informele vs formele rol", "tekst": "verhouding tussen formele functie en feitelijke bijdrage"},
+    {"titel": "Randvoorwaarden voor effectiviteit", "tekst": "wat heeft deze persoon nodig, gebaseerd op de intake-antwoorden"}
   ],
   "reflectie_hypotheses": [
-    {"observatie": "korte stelling over de kandidaat, max 1 zin"},
-    {"observatie": "korte stelling over de kandidaat, max 1 zin"},
-    {"observatie": "korte stelling over de kandidaat, max 1 zin"}
+    {"observatie": "scherpe persoonlijke hypothese, max 1 zin, uitnodigend niet oordelend"},
+    {"observatie": "scherpe persoonlijke hypothese, max 1 zin, uitnodigend niet oordelend"},
+    {"observatie": "scherpe persoonlijke hypothese, max 1 zin, uitnodigend niet oordelend"}
   ],
-  "sterke_kanten": ["kracht 1", "kracht 2", "kracht 3", "kracht 4"],
-  "valkuilen": ["valkuil 1", "valkuil 2", "valkuil 3"],
+  "sterke_kanten": [
+    "concrete kracht met herkenbaar voorbeeld — geen algemeenheden",
+    "concrete kracht met herkenbaar voorbeeld — geen algemeenheden",
+    "concrete kracht met herkenbaar voorbeeld — geen algemeenheden",
+    "concrete kracht met herkenbaar voorbeeld — geen algemeenheden"
+  ],
+  "valkuilen": [
+    "valkuil als hypothese, niet als oordeel",
+    "valkuil als hypothese, niet als oordeel",
+    "valkuil als hypothese, niet als oordeel"
+  ],
   "context_scores": [
-    {"naam": "Veranderen", "score": 9},
-    {"naam": "Verbinden", "score": 9},
-    {"naam": "Bouwen", "score": 7},
-    {"naam": "Stabiliseren", "score": 4}
+    {"naam": "Veranderen", "score": 0},
+    {"naam": "Verbinden", "score": 0},
+    {"naam": "Bouwen", "score": 0},
+    {"naam": "Stabiliseren", "score": 0}
   ],
   "sectoren": {
-    "primair": ["sector 1 met toelichting", "sector 2 met toelichting"],
-    "secundair": ["sector 3 met toelichting", "sector 4 met toelichting"]
+    "primair": ["alleen sectoren die expliciet in de documenten staan, met concrete toelichting"],
+    "secundair": ["sectoren die logisch voortvloeien uit aantoonbare ervaring, met toelichting"]
   },
   "rol_matches": [
-    {"rol": "rolnaam", "score": 9, "toelichting": "korte toelichting"},
-    {"rol": "rolnaam", "score": 8, "toelichting": "korte toelichting"},
-    {"rol": "rolnaam", "score": 8, "toelichting": "korte toelichting"},
-    {"rol": "rolnaam", "score": 7, "toelichting": "korte toelichting"},
-    {"rol": "rolnaam", "score": 7, "toelichting": "korte toelichting"}
+    {"rol": "concrete rolnaam", "score": 0, "toelichting": "waarom deze rol past, gebaseerd op aantoonbare ervaring"},
+    {"rol": "concrete rolnaam", "score": 0, "toelichting": "waarom deze rol past, gebaseerd op aantoonbare ervaring"},
+    {"rol": "concrete rolnaam", "score": 0, "toelichting": "waarom deze rol past, gebaseerd op aantoonbare ervaring"},
+    {"rol": "concrete rolnaam", "score": 0, "toelichting": "waarom deze rol past, gebaseerd op aantoonbare ervaring"},
+    {"rol": "concrete rolnaam", "score": 0, "toelichting": "waarom deze rol past, gebaseerd op aantoonbare ervaring"}
   ],
-  "must_have": ["item 1", "item 2", "item 3", "item 4", "item 5"],
-  "nice_to_have": ["item 1", "item 2", "item 3", "item 4"],
-  "no_go": ["item 1", "item 2", "item 3"],
-  "positionering_zakelijk": "profieltekst van 3-4 zinnen voor netwerk of sollicitatie",
-  "linkedin_voorstel": "volledige LinkedIn Over-mij tekst, 5-8 zinnen, persoonlijk en concreet",
+  "must_have": ["gebaseerd op intake-antwoorden en loopbaanpatronen — concreet en persoonlijk"],
+  "nice_to_have": ["aanvullende wensen die logisch voortvloeien uit het profiel"],
+  "no_go": ["gebaseerd op wat energie kost of aantoonbaar niet past"],
+  "positionering_zakelijk": "3-4 zinnen voor netwerkgesprekken. Gebruik de eigen woorden van de kandidaat. Geen jargon.",
+  "linkedin_voorstel": "Schrijf een authentieke LinkedIn Over-mij tekst in de eerste persoon (ik). 6-8 zinnen lopende tekst, geen bullets. Begin met wat je doet en voor wie. Gebruik concrete voorbeelden uit de loopbaan. Sluit af met een uitnodiging tot contact.",
   "reflectievragen": [
-    "vraag 1",
-    "vraag 2",
-    "vraag 3",
-    "vraag 4",
-    "vraag 5"
+    "persoonlijke reflectievraag gebaseerd op een concreet patroon uit de loopbaan",
+    "persoonlijke reflectievraag gebaseerd op een concreet patroon uit de loopbaan",
+    "persoonlijke reflectievraag gebaseerd op een concreet patroon uit de loopbaan",
+    "persoonlijke reflectievraag gebaseerd op een concreet patroon uit de loopbaan",
+    "persoonlijke reflectievraag gebaseerd op een concreet patroon uit de loopbaan"
   ],
   "actievoorstellen": [
-    {"titel": "actie titel", "tekst": "uitleg van de actie"},
-    {"titel": "actie titel", "tekst": "uitleg van de actie"},
-    {"titel": "actie titel", "tekst": "uitleg van de actie"},
-    {"titel": "actie titel", "tekst": "uitleg van de actie"},
-    {"titel": "actie titel", "tekst": "uitleg van de actie"}
+    {"titel": "concrete actie", "tekst": "wat, waarom en hoe — gebaseerd op het profiel en de huidige situatie"},
+    {"titel": "concrete actie", "tekst": "wat, waarom en hoe — gebaseerd op het profiel en de huidige situatie"},
+    {"titel": "concrete actie", "tekst": "wat, waarom en hoe — gebaseerd op het profiel en de huidige situatie"},
+    {"titel": "concrete actie", "tekst": "wat, waarom en hoe — gebaseerd op het profiel en de huidige situatie"},
+    {"titel": "concrete actie", "tekst": "wat, waarom en hoe — gebaseerd op het profiel en de huidige situatie"}
   ],
   "disclaimer": "Dit rapport is opgesteld via de LoopbaanAI-methode. Alle analyses zijn hypotheses als startpunt voor verdieping in een coachgesprek."
 }
 
-Schrijfstijl: helder, coachend, concreet. Geen AI-jargon. Gebruik 'je' en 'jouw'. Formuleer inzichten als hypotheses, niet als absolute waarheden. Schrijf in het Nederlands.`;
+Schrijfstijl: warm, direct, coachend. Schrijf alsof je de persoon kent. Gebruik 'je' en 'jouw'. Geen AI-jargon, geen managementtaal. Elk inzicht moet herkenbaar zijn voor de kandidaat.`;
 }
 
 // ── BUILD REFLECTION SCREEN ──
