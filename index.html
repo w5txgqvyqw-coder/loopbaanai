@@ -848,7 +848,10 @@ textarea { min-height: 100px; }
       </div>
 
       <div class="form-group">
-        <label>Motivatiebrief <span class="hint">(optioneel — PDF, Word of tekst)</span></label>
+        <label>Motivatiebrief <span class="hint">(optioneel)</span></label>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.5;">
+          Optioneel: upload een motivatiebrief als je die hebt. Dit geeft de AI extra context over hoe jij jezelf profileert. De brief wordt alleen als achtergrond gebruikt. Het rapport is gebaseerd op je loopbaan als geheel, niet op één specifieke sollicitatie.
+        </div>
         <div class="upload-zone" id="motivatie-upload-zone" onclick="document.getElementById('motivatie-file').click()">
           <input type="file" id="motivatie-file" accept=".pdf,.doc,.docx,.txt" style="display:none" onchange="handleFileUpload('motivatie', this)">
           <div class="upload-icon">✉️</div>
@@ -1178,9 +1181,10 @@ function buildAnalysisPrompt() {
 ANALYSEREGELS — lees deze goed voor je begint:
 - Gebruik actief de eigen woorden van de kandidaat, met name uit de intake-antwoorden.
 - Noem alleen sectoren, organisaties of functies die aantoonbaar in de documenten staan. Vul niets aan vanuit aannames.
-- Als een motivatiebrief voor een specifieke vacature is meegestuurd, gebruik die alleen als context. Het profiel moet de hele loopbaan weerspiegelen, niet die ene sollicitatie.
+- Als een motivatiebrief is meegestuurd, gebruik die uitsluitend als achtergrondinformatie over hoe de kandidaat zichzelf profileert. Noem nooit een specifieke organisatie, functie of vacature uit de motivatiebrief in het rapport. Het profiel en de actievoorstellen zijn gebaseerd op de loopbaan als geheel.
 - Formuleer inzichten als hypotheses, niet als feiten. Gebruik taal als "het lijkt erop dat", "een patroon dat opvalt is" of "mogelijk".
-- Schrijf de LinkedIn-tekst in de eerste persoon, persoonlijk en authentiek. Gebruik concrete voorbeelden. Geen generieke managementtaal of opsommingen.
+- Schrijf de LinkedIn-tekst in de eerste persoon, persoonlijk en authentiek. Gebruik concrete voorbeelden uit de loopbaan. Als LinkedIn-aanbevelingen zijn meegestuurd, verwerk de specifieke woorden die anderen over de kandidaat gebruiken — dat maakt de tekst geloofwaardig en onderscheidend. Geen generieke managementtaal of opsommingen.
+- Verwerk LinkedIn-aanbevelingen ook in de sterke kanten: gebruik de woorden die anderen over de kandidaat gebruiken als bewijs voor de krachten die je benoemt.
 
 DOCUMENTEN:
 
